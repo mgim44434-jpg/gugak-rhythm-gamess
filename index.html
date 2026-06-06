@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>국악 장단 창작 프로그램</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#f4f6ff;
+text-align:center;
+}
+
+.screen{
+display:none;
+height:100vh;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+}
+
+.active{
+display:flex;
+}
+
+h1{
+color:#2b4cff;
+font-size:38px;
+}
+
+button{
+padding:18px 26px;
+margin:10px;
+font-size:20px;
+border:none;
+border-radius:12px;
+background:#2b4cff;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#1b2fa8;
+}
+
+.row{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:10px;
+}
+
+.note{
+width:160px;
+height:110px;
+font-size:24px;
+border-radius:15px;
+background:#ffd86b;
+color:#333;
+}
+
+#output{
+font-size:26px;
+margin-top:20px;
+background:white;
+padding:15px;
+border-radius:15px;
+width:80%;
+}
+
+#result{
+font-size:24px;
+margin-top:10px;
+color:#444;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔵 시작 -->
+<div id="start" class="screen active">
+
+<h1>🎵 국악 장단 창작</h1>
+
+<button onclick="go()">나만의 장단 만들기</button>
+
+</div>
+
+<!-- 🟢 창작 -->
+<div id="create" class="screen">
+
+<h1>🥁 장단 만들기</h1>
+
+<div class="row">
+
+<button class="note" onclick="add('Janggu_1_2.wav','덩')">덩</button>
+<button class="note" onclick="add('Janggu_2_2.wav','기덕')">기덕</button>
+<button class="note" onclick="add('Janggu_3_2.wav','쿵')">쿵</button>
+<button class="note" onclick="add('Janggu_4_2.wav','더러러러')">더러러러</button>
+<button class="note" onclick="add('Janggu_5_2.wav','덕')">덕</button>
+
+</div>
+
+<div id="output">현재 장단 없음</div>
+
+<button onclick="play()">▶ 재생</button>
+<button onclick="reset()">초기화</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+let seq = [];
+
+/* 화면 전환 */
+function go(){
+document.getElementById("start").classList.remove("active");
+document.getElementById("create").classList.add("active");
+}
+
+/* 추가 */
+function add(file, name){
+seq.push({file:file, name:name});
+update();
+
+playSound(file); // 클릭 즉시 소리
+}
+
+/* 화면 업데이트 */
+function update(){
+document.getElementById("output").innerText =
+seq.map(v => v.name).join(" - ");
+}
+
+/* 개별 소리 */
+function playSound(file){
+const audio = new Audio("./" + file);
+audio.play();
+}
+
+/* 전체 재생 */
+function play(){
+let i = 0;
+
+function next(){
+if(i >= seq.length){
+check();
+return;
+}
+
+playSound(seq[i].file);
+i++;
+
+setTimeout(next, 800);
+}
+
+next();
+}
+
+/* 장단 판별 */
+function check(){
+
+let pattern = seq.map(v => v.name).join("-");
+
+let text = "";
+
+if(pattern.includes("기덕") && pattern.includes("쿵")){
+text = "👉 자진모리 장단 계열입니다.";
+}
+else if(pattern.includes("덩") && pattern.includes("더러러러")){
+text = "👉 굿거리 장단 계열입니다.";
+}
+else if(seq.length <= 3){
+text = "👉 세마치 느낌의 짧은 장단입니다.";
+}
+else{
+text = "👉 자유 창작 장단입니다.";
+}
+
+document.getElementById("result").innerText = text;
+}
+
+/* 초기화 */
+function reset(){
+seq = [];
+document.getElementById("output").innerText = "현재 장단 없음";
+document.getElementById("result").innerText = "";
+}
+
+</script>
+
+</body>
+</html>
